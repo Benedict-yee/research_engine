@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "introduction": { "type": "string" },
+    "analysis": { "type": "string" },
+    "discussion": { "type": "string" },
+    "conclusion": { "type": "string" },
+    "citations": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["introduction", "analysis", "discussion", "conclusion"]
+}
