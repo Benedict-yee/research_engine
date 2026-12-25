@@ -1,108 +1,56 @@
 # Research Engine
 
-An AI-powered research pipeline built on FastAPI. Given a topic, it runs a multi-stage DAG — web search, abstract drafting, analysis, visualization, and final report — with human-in-the-loop review at key stages.
+Give it a topic and it searches the web and writes a report with citations.
 
-## Architecture
+A run has two rounds. The first round of searches ends in a short abstract, and
+the run waits there until you approve it or edit it. The second round searches
+again from the approved abstract, then analyses what it found, draws the charts
+and writes the report. A separate review call reads the report and sends it back
+with a list of problems. If it still doesn't pass after three reviews, the run
+stops.
 
 ```
-INPUT_ANALYSIS
-    → KEYWORD_EXTRACTION
-        → WEB_SEARCH × N          (parallel, Round 1)
-            → ABSTRACT_GENERATION  ← human review / edit
-                → ABSTRACT_SEARCH_KEYWORDS
-                    → WEB_SEARCH × M   (parallel, Round 2)
-                        → DATA_AGGREGATION
-                            → DATA_PROCESSING → ANALYSIS → VISUALIZATION
-                                → REPORT_WRITING
-                                    → REVIEW  (loops until APPROVED)
+topic > keywords > web search > abstract > [you approve]
+      > web search > analysis > charts > report > review
 ```
 
-State is persisted to SQLite after every node. The frontend is optional — the backend runs fully headless.
+- Every step saves its output in SQLite, so you can open any step afterwards or
+  rerun from it.
+- A run stops when it goes over its cost limit (`MAX_COST_USD`, $1 by default)
+  or its time limit (30 minutes).
+- Reports export to Markdown, Word or PDF.
 
-## Stack
+## Running it
 
-- **Backend**: FastAPI + SQLite (`aiosqlite`)
-- **LLM**: Anthropic Claude or OpenAI GPT (switchable via env var)
-- **Export**: PDF, DOCX, Markdown
-- **Frontend**: Next.js + CopilotKit (optional)
-- **Package manager**: uv
-
-## Setup
+You need Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-# 1. Copy env and fill in your API key(s)
-cp .env.example .env
-
-# 2. Install dependencies
+cp .env.example .env        # add an Anthropic or OpenAI key
 uv sync
-
-# 3. Initialize the database
 uv run python scripts/init_db.py
-
-# 4. Start the server
-uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+uv run uvicorn app.main:app --port 8000
 ```
 
-API docs available at `http://localhost:8000/docs`.
+The API docs are at http://localhost:8000/docs.
 
-## Environment Variables
-
-See `.env.example` for the full list. Minimum required:
-
-```env
-LLM_PROVIDER=anthropic        # or openai
-ANTHROPIC_API_KEY=sk-ant-...  # required if using anthropic
-OPENAI_API_KEY=sk-...         # required if using openai
-```
-
-For real web search, provide at least one of:
-
-```env
-SERPER_API_KEY=...   # Serper (Google) — 2,500 free queries
-BRAVE_API_KEY=...    # Brave Search — 2,000 free queries/month
-```
-
-Without these, the pipeline uses mock search results.
-
-## Key API Endpoints
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/sessions` | Create a new research session |
-| POST | `/sessions/{id}/dag` | Submit DAG for validation |
-| POST | `/sessions/{id}/run` | Start async DAG execution |
-| GET | `/sessions/{id}/status` | Poll session + node statuses |
-| POST | `/sessions/{id}/nodes/{node_id}/approve` | Resume a paused HITL node |
-| GET | `/sessions/{id}/export?format=pdf` | Download final report |
-| WS | `/sessions/{id}/stream` | Stream node completion events |
-
-## Frontend (optional)
+The web UI is a separate Next.js app:
 
 ```bash
 cd frontend
 npm install
-npm run dev   # http://localhost:3000
+npm run dev
 ```
 
-## Development
+Searching needs a Serper or Brave key (`SERPER_API_KEY`, `BRAVE_API_KEY`).
+Without one the search step returns placeholder results. That is enough to watch
+a run go through, but the report will be about nothing.
 
-```bash
-# Run tests
-uv run pytest
+## Where things are
 
-# Run a single test
-uv run pytest tests/test_dag.py::test_validation -v
-
-# Add a dependency
-uv add <package>
-```
-
-## Docs
-
-| Path | Description |
-|------|-------------|
-| `docs/system/orchestration.md` | DAG lifecycle, HITL, parallel execution |
-| `docs/schema/intermediate_outputs.md` | SQLite schema and node output contracts |
-| `docs/workflow/report_generation.md` | End-to-end API flow and export |
-| `docs/agents/` | Per-agent input/output schemas |
-| `docs/frontend/` | UI component structure and CopilotKit integration |
+| Path | |
+|---|---|
+| `app/dag` | runs the steps, retries, cost and time limits |
+| `app/agents` | one file per step |
+| `app/routers` | HTTP API |
+| `frontend` | web UI |
+| `docs` | notes on the steps and stored formats, partly in Korean |
