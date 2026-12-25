@@ -8,7 +8,7 @@ def new_id() -> str:
     return str(uuid.uuid4())
 
 
-# ── Session ───────────────────────────────────────────────────────────────────
+# Session
 
 class FileUpload(BaseModel):
     filename: str
@@ -27,7 +27,7 @@ class SessionResponse(BaseModel):
     files_processed: int = 0
 
 
-# ── DAG ───────────────────────────────────────────────────────────────────────
+# DAG
 
 class NodeDefinition(BaseModel):
     id: str
@@ -48,7 +48,7 @@ class DAGSubmitResponse(BaseModel):
     errors: list[str] = []
 
 
-# ── Approval / Rerun ──────────────────────────────────────────────────────────
+# Approval / Rerun
 
 class ApproveRequest(BaseModel):
     params: dict[str, Any] = {}
@@ -62,7 +62,7 @@ class RerunResponse(BaseModel):
     new_node_id: str
 
 
-# ── Token Usage ───────────────────────────────────────────────────────────────
+# Token Usage
 
 class TokenUsageResponse(BaseModel):
     total_input_tokens: int
@@ -70,7 +70,7 @@ class TokenUsageResponse(BaseModel):
     total_cost_usd: float
 
 
-# ── Template ──────────────────────────────────────────────────────────────────
+# Template
 
 class CreateTemplateRequest(BaseModel):
     name: str
@@ -94,7 +94,7 @@ class TemplateListItem(BaseModel):
     created_at: str
 
 
-# ── Node Output Envelope ──────────────────────────────────────────────────────
+# Node Output Envelope
 
 class NodeMeta(BaseModel):
     duration_ms: int = 0

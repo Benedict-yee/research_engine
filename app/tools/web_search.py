@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 BRAVE_API_KEY = os.getenv("BRAVE_API_KEY", "")
 SERPER_API_KEY = os.getenv("SERPER_API_KEY", "")
 
-# ── Source trust classification ───────────────────────────────────────────────
+# Source trust classification
 
 # Always blocked: forums, social media, anonymous community platforms
 _EXCLUDED_ROOTS: frozenset[str] = frozenset({
@@ -182,7 +182,7 @@ def filter_and_rank(results: list[dict]) -> list[dict]:
     return enriched
 
 
-# ── Search providers ──────────────────────────────────────────────────────────
+# Search providers
 
 _FETCH_COUNT = 10  # fetch more to compensate for filtering
 

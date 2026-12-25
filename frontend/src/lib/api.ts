@@ -13,7 +13,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
-// ── Sessions ──────────────────────────────────────────────────────────────────
+// Sessions
 
 export interface FileUpload {
   filename: string;
@@ -127,7 +127,7 @@ export const api = {
     req<void>(`/templates/${id}`, { method: 'DELETE' }),
 };
 
-// ── WebSocket URL ─────────────────────────────────────────────────────────────
+// WebSocket URL
 
 export function wsUrl(sessionId: string): string {
   const url = new URL(BASE);

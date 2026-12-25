@@ -62,7 +62,7 @@ def _default_dag(keywords: list[str] | None = None) -> list[NodeDefinition]:
     return nodes
 
 
-# ── Session CRUD ──────────────────────────────────────────────────────────────
+# Session CRUD
 
 @router.post("/sessions", response_model=SessionResponse)
 async def create_session(
@@ -148,7 +148,7 @@ async def delete_session(session_id: str):
         await db.commit()
 
 
-# ── DAG ───────────────────────────────────────────────────────────────────────
+# DAG
 
 @router.post("/sessions/{session_id}/dag", response_model=DAGSubmitResponse)
 async def submit_dag(session_id: str, body: DAGSubmitRequest):
@@ -182,7 +182,7 @@ async def run_session(session_id: str, background_tasks: BackgroundTasks):
     return {"session_id": session_id, "status": "RUNNING"}
 
 
-# ── Status / Outputs ──────────────────────────────────────────────────────────
+# Status / Outputs
 
 @router.get("/sessions/{session_id}/status")
 async def get_session_status(session_id: str):
@@ -253,7 +253,7 @@ async def list_sessions(q: Optional[str] = Query(None)):
     return rows
 
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+# Helpers
 
 async def _assert_session_exists(session_id: str):
     async with get_db() as db:
